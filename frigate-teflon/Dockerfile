@@ -109,7 +109,7 @@ RUN git clone --depth 1 -b "${MESA_TAG}" \
  && "$(cat /triplet)-strip" --strip-unneeded build/src/gallium/targets/teflon/libteflon.so
 
 # ---- Stage 2: cross-build the go2rtc fork as a static binary ----
-FROM --platform=$BUILDPLATFORM golang:1.24 AS go2rtc-build
+FROM --platform=$BUILDPLATFORM golang:1.27 AS go2rtc-build
 ARG GO2RTC_REPO
 ARG GO2RTC_REF
 ARG TARGETARCH
