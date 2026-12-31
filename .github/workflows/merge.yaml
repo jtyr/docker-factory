@@ -1,0 +1,49 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: release
+
+permissions:
+  contents: read
+
+jobs:
+  detectChanges:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    outputs:
+      images: ${{ steps.detect.outputs.released }}
+      hasImages: ${{ steps.detect.outputs.hasReleased }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Detect released images
+        id: detect
+        uses: jtyr/shared-workflows/.github/actions/detect-changes@839fd4ec73662ee6906a994001e0d61cd1565e25 # 0.3.0
+        with:
+          path: .
+          marker: Dockerfile
+
+  publish:
+    name: Publish (${{ matrix.image.name }})
+    needs: detectChanges
+    if: needs.detectChanges.outputs.hasImages == 'true'
+    permissions:
+      attestations: write
+      contents: read
+      id-token: write
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ${{ fromJSON(needs.detectChanges.outputs.images) }}
+    uses: jtyr/shared-workflows/.github/workflows/docker-build-publish.yaml@839fd4ec73662ee6906a994001e0d61cd1565e25 # 0.3.0
+    with:
+      path: ${{ matrix.image.path }}

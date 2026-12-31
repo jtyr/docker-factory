@@ -1,0 +1,76 @@
+name: PR
+
+on:
+  pull_request:
+    types:
+      - opened
+      - edited
+      - synchronize
+      - reopened
+
+concurrency:
+  group: pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  preCommit:
+    name: Pre-commit
+    uses: jtyr/shared-workflows/.github/workflows/pre-commit.yaml@839fd4ec73662ee6906a994001e0d61cd1565e25 # 0.3.0
+
+  prTitle:
+    name: PR title
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    steps:
+      - name: Check PR title
+        uses: amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5 # v6.1.4
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  detectChanges:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    outputs:
+      images: ${{ steps.detect.outputs.changed }}
+      hasImages: ${{ steps.detect.outputs.hasChanged }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Detect changed images
+        id: detect
+        uses: jtyr/shared-workflows/.github/actions/detect-changes@839fd4ec73662ee6906a994001e0d61cd1565e25 # 0.3.0
+        with:
+          path: .
+          marker: Dockerfile
+
+  dockerBuild:
+    name: Docker build (${{ matrix.image.name }})
+    needs: detectChanges
+    if: needs.detectChanges.outputs.hasImages == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ${{ fromJSON(needs.detectChanges.outputs.images) }}
+    uses: jtyr/shared-workflows/.github/workflows/docker-build.yaml@839fd4ec73662ee6906a994001e0d61cd1565e25 # 0.3.0
+    with:
+      path: ${{ matrix.image.path }}
+
+  # Single required status check for all images
+  images:
+    name: Images
+    needs:
+      - detectChanges
+      - dockerBuild
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check results
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
