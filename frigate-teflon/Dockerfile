@@ -43,7 +43,7 @@ ARG FFMPEG_CPU_WARN=50
 FROM ${FRIGATE_IMAGE} AS frigate
 
 # ---- Stage 1: cross-build libteflon.so with the rocket driver on the Frigate base ----
-FROM --platform=$BUILDPLATFORM debian:bookworm AS teflon-build
+FROM --platform=$BUILDPLATFORM debian:trixie AS teflon-build
 ARG MESA_TAG
 ARG TARGETARCH
 
