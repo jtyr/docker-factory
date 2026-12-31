@@ -18,7 +18,7 @@ permissions:
 jobs:
   preCommit:
     name: Pre-commit
-    uses: jtyr/shared-workflows/.github/workflows/pre-commit.yaml@300aeb1d840f7e46f8b3aa003c37574c965b2019 # 0.4.0
+    uses: jtyr/shared-workflows/.github/workflows/pre-commit.yaml@3bf95c34da2431f9d8aa109e8b598f2fd9cb611c # 0.5.0
 
   prTitle:
     name: PR title
@@ -45,7 +45,7 @@ jobs:
 
       - name: Detect changed images
         id: detect
-        uses: jtyr/shared-workflows/.github/actions/detect-changes@300aeb1d840f7e46f8b3aa003c37574c965b2019 # 0.4.0
+        uses: jtyr/shared-workflows/.github/actions/detect-changes@3bf95c34da2431f9d8aa109e8b598f2fd9cb611c # 0.5.0
         with:
           path: .
           marker: Dockerfile
@@ -58,7 +58,7 @@ jobs:
       fail-fast: false
       matrix:
         image: ${{ fromJSON(needs.detectChanges.outputs.images) }}
-    uses: jtyr/shared-workflows/.github/workflows/docker-build.yaml@300aeb1d840f7e46f8b3aa003c37574c965b2019 # 0.4.0
+    uses: jtyr/shared-workflows/.github/workflows/docker-build.yaml@3bf95c34da2431f9d8aa109e8b598f2fd9cb611c # 0.5.0
     with:
       path: ${{ matrix.image.path }}
 
