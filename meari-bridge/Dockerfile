@@ -20,7 +20,7 @@ ARG MEARI_REF=4f52459653aa65d246f5d7421fbab8bac0a4af26
 FROM ${FFMPEG_IMAGE} AS ffmpeg
 
 # ---- Integration source: only the runtime modules and the HA-stub bootstrap ----
-FROM --platform=$BUILDPLATFORM alpine/git:2.47.2 AS src
+FROM --platform=$BUILDPLATFORM alpine/git:v2.54.1 AS src
 ARG MEARI_REPO
 ARG MEARI_REF
 RUN git init -q /src \
