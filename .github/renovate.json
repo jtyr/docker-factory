@@ -13,6 +13,8 @@
     "enabled": true
   },
   "minimumReleaseAge": "7 days",
+  "platformAutomerge": false,
+  "rebaseWhen": "behind-base-branch",
   "packageRules": [
     {
       "description": "Automerge everything except major updates",
@@ -31,6 +33,26 @@
         "jtyr/**"
       ],
       "minimumReleaseAge": null
+    },
+    {
+      "description": "Release updates of the images, each in its own pull request",
+      "matchFileNames": [
+        "*/Dockerfile"
+      ],
+      "additionalBranchPrefix": "{{packageFileDir}}-",
+      "semanticCommitType": "fix",
+      "semanticCommitScope": "{{packageFileDir}}",
+      "bumpVersions": [
+        {
+          "filePatterns": [
+            "{{packageFileDir}}/.version"
+          ],
+          "matchStrings": [
+            "^(?<version>\\S+)"
+          ],
+          "bumpType": "patch"
+        }
+      ]
     }
   ]
 }
