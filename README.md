@@ -40,6 +40,9 @@ the commit messages. Activate it in your clone like this:
 pre-commit install
 ```
 
+Renovate creates a separate pull request for every image and increments its
+patch version, so updates of the dependencies are released automatically.
+
 ## Author
 
 Jiri Tyr
