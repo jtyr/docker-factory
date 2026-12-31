@@ -7,7 +7,9 @@
 #
 # Nothing runs under emulation: Python wheels are fetched for the target platform
 # on the build host, ffmpeg is a static binary copied from an image of the target
-# platform, and the final stage only copies files onto the Python base.
+# platform, and the final stage only copies files onto the Python base. The only
+# exception is the check of the modules, which needs emulation if the target
+# platform is different.
 
 ARG PYTHON_IMAGE=python:3.15-slim-bookworm
 # Same ffmpeg major as Frigate 0.18; the coordinator pipes Annex-B + AAC through it
@@ -42,17 +44,21 @@ RUN case "${TARGETARCH}" in \
       *) echo "unsupported TARGETARCH ${TARGETARCH}" >&2; exit 1 ;; \
     esac \
  && pip install --no-cache-dir --only-binary=:all: \
-      --platform "${plat}" --implementation cp --python-version 3.13 \
+      --platform "${plat}" --implementation cp \
+      --python-version "$(python3 -c 'import platform; print(platform.python_version())')" \
       --target /deps -r /tmp/requirements.txt
 
 # ---- Runtime ----
 FROM ${PYTHON_IMAGE}
 COPY --from=ffmpeg /ffmpeg /usr/local/bin/ffmpeg
-COPY --from=deps /deps /usr/local/lib/python3.13/site-packages
+COPY --from=deps /deps /app/deps
 COPY --from=src /app/meari /app/meari
 COPY bridge.py /app/bridge.py
 ENV PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/app/deps \
     HOME=/tmp
 USER 65534:65534
+# Fail the build if the modules can't be loaded (e.g. after a Python update)
+RUN ["python3", "-c", "import sys; sys.path.insert(0, '/app/meari'); from debug_tools.bootstrap import _bootstrap_integration_modules as load; load()"]
 EXPOSE 8099
 ENTRYPOINT ["python3", "/app/bridge.py"]
