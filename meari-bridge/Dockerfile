@@ -9,7 +9,7 @@
 # on the build host, ffmpeg is a static binary copied from an image of the target
 # platform, and the final stage only copies files onto the Python base.
 
-ARG PYTHON_IMAGE=python:3.13-slim-bookworm
+ARG PYTHON_IMAGE=python:3.15-slim-bookworm
 # Same ffmpeg major as Frigate 0.18; the coordinator pipes Annex-B + AAC through it
 # into MPEG-TS.
 ARG FFMPEG_IMAGE=mwader/static-ffmpeg:8.1.2
