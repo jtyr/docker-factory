@@ -14,7 +14,7 @@
 ARG PYTHON_IMAGE=python:3.15-slim-bookworm
 # Same ffmpeg major as Frigate 0.18; the coordinator pipes Annex-B + AAC through it
 # into MPEG-TS.
-ARG FFMPEG_IMAGE=mwader/static-ffmpeg:8.1.2
+ARG FFMPEG_IMAGE=mwader/static-ffmpeg:9.0.2
 # The integration has no tags; pin the commit (MIT).
 ARG MEARI_REPO=https://github.com/saidtezel/hass-cloudedge-meari.git
 ARG MEARI_REF=4f52459653aa65d246f5d7421fbab8bac0a4af26
