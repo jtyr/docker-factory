@@ -26,7 +26,7 @@ jobs:
 
       - name: Detect released images
         id: detect
-        uses: jtyr/shared-workflows/.github/actions/detect-changes@3bf95c34da2431f9d8aa109e8b598f2fd9cb611c # 0.5.0
+        uses: jtyr/shared-workflows/.github/actions/detect-changes@f493e12fba072bd28404bf903463a9cfe9179a04 # 0.8.0
         with:
           path: .
           marker: Dockerfile
@@ -44,6 +44,6 @@ jobs:
       fail-fast: false
       matrix:
         image: ${{ fromJSON(needs.detectChanges.outputs.images) }}
-    uses: jtyr/shared-workflows/.github/workflows/docker-build-publish.yaml@3bf95c34da2431f9d8aa109e8b598f2fd9cb611c # 0.5.0
+    uses: jtyr/shared-workflows/.github/workflows/docker-build-publish.yaml@f493e12fba072bd28404bf903463a9cfe9179a04 # 0.8.0
     with:
       path: ${{ matrix.image.path }}
