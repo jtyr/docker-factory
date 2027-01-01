@@ -105,6 +105,17 @@ def _viewer_count(url: str) -> int:
     )
 
 
+async def _wake_for_viewer(coord, hold: float) -> None:
+    """Wake the camera only for the hold time.
+
+    The public wake_camera() can't be used because it keeps the camera live for the
+    whole MEARI_MOTION_TIMEOUT. A longer time set by a motion is kept.
+    """
+    # pylint: disable=protected-access
+    coord._extend_live_deadline(hold)
+    await asyncio.to_thread(coord._send_wake)
+
+
 async def _wake_while_watched(coord, api: str, stream: str, hold: float) -> None:
     """Keep the camera live while somebody watches the stream in go2rtc."""
     url = f"{api.rstrip('/')}/api/streams?src={urllib.parse.quote(stream)}"
@@ -119,7 +130,7 @@ async def _wake_while_watched(coord, api: str, stream: str, hold: float) -> None
         if viewers:
             if not watching:
                 _LOG.info("%d viewer(s) on %s; waking the camera", viewers, stream)
-                coord.wake_camera()
+                await _wake_for_viewer(coord, hold)
             else:
                 # Local deadline only; no further cloud wake calls while watched.
                 coord._extend_live_deadline(hold)  # pylint: disable=protected-access
